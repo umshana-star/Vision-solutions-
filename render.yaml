@@ -1,0 +1,29 @@
+# Render blueprint for Vision Solutions.
+# Connect this repository in Render (New > Blueprint). Render creates the web service and its
+# PostgreSQL database, builds the app, applies the database schema and starts the site.
+services:
+  - type: web
+    name: vision-solutions
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && bash scripts/db-push.sh && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vision-solutions-db
+          property: connectionString
+      # Asked for when the blueprint is applied. This becomes the owner password (12+ characters).
+      - key: VISION_OWNER_PASSWORD
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+
+databases:
+  - name: vision-solutions-db
+    plan: free
+    region: frankfurt
+    databaseName: vision_solutions
+    user: vision_solutions
